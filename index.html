@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaidakbaR*IELTS — practice questions</title>
+  <meta name="description" content="Get a random real IELTS Speaking or Writing question to practise with.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="logo.png">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="SaidakbaR IELTS home">
+    <img class="brand-logo" src="logo.png" alt="IELTS" width="639" height="312">
+    <span class="brand-name">SaidakbaR<em>*</em>IELTS</span>
+  </a>
+  <div class="topbar-actions">
+  <button id="progressBtn" class="pill-btn" type="button" hidden>Progress</button>
+  <button id="aiBtn" class="pill-btn" type="button">Connect AI</button>
+  <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to dark mode" title="Toggle theme">
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8"/></svg>
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+  </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Step 1 : choose a part -->
+  <section id="picker" class="picker">
+    <h1 class="title">Which part are you practising?</h1>
+    <p class="subtitle">Pick a section and get a real exam question, at random.</p>
+
+    <div class="modules">
+      <div class="module">
+        <h2 class="module-title">Speaking</h2>
+        <div class="options" id="speakingOptions"></div>
+      </div>
+      <div class="module">
+        <h2 class="module-title">Writing</h2>
+        <div class="options" id="writingOptions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2 : the question -->
+  <section id="stage" class="stage" hidden>
+    <div class="stage-head">
+      <button id="backBtn" class="text-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        All sections
+      </button>
+      <span class="badge" id="partBadge"></span>
+    </div>
+
+    <article class="card" id="card" aria-live="polite">
+      <p class="card-topic" id="cardTopic"></p>
+      <h2 class="card-question" id="cardQuestion"></h2>
+      <ul class="card-bullets" id="cardBullets"></ul>
+      <p class="card-note" id="cardNote"></p>
+    </article>
+
+    <div class="controls">
+      <button id="nextBtn" class="btn-primary" type="button">
+        START
+        <kbd>Space</kbd>
+      </button>
+      <div class="timer" id="timer" hidden>
+        <button id="timerBtn" class="btn-ghost" type="button"></button>
+        <span class="timer-phase" id="timerPhase"></span>
+        <span class="timer-clock" id="timerClock">0:00</span>
+      </div>
+    </div>
+
+    <p class="source" id="cardSource"></p>
+
+    <!-- How to answer + a real band-9 worked example -->
+    <details class="panel" id="approachPanel" hidden>
+      <summary>How to answer</summary>
+      <div class="panel-body" id="approachBody"></div>
+    </details>
+
+    <!-- Practise: record (speaking) or write (writing), then get scored -->
+    <section class="panel practice" id="practice" hidden></section>
+  </section>
+
+  <!-- Progress -->
+  <section id="progressView" class="stage" hidden>
+    <div class="stage-head">
+      <button id="progressBack" class="text-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Back
+      </button>
+      <span class="badge">Your progress</span>
+    </div>
+    <div id="progressBody"></div>
+  </section>
+
+</main>
+
+<!-- Connect an AI (optional) -->
+<dialog id="aiDialog" class="dlg">
+  <form method="dialog" id="aiForm">
+    <h2 class="dlg-title">Connect an AI (optional)</h2>
+    <p class="dlg-note">
+      Everything on this site works without this. Connect your own API key and the app can
+      score your speaking and writing, and track your progress. The key is stored only in
+      this browser (<code>localStorage</code>) and is sent straight to the provider — there is
+      no server in between. Anyone with access to this browser can read it; use a key you can
+      rotate, and don't do this on a shared computer.
+    </p>
+
+    <label class="fld">
+      <span>Provider</span>
+      <select id="aiProvider">
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="gemini">Google Gemini — has a free tier</option>
+        <option value="openai">OpenAI</option>
+        <option value="openrouter">OpenRouter — one key, many models</option>
+      </select>
+    </label>
+
+    <label class="fld">
+      <span>API key</span>
+      <input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+    </label>
+
+    <label class="fld">
+      <span>Model</span>
+      <input id="aiModel" type="text" autocomplete="off" spellcheck="false">
+    </label>
+
+    <p class="dlg-err" id="aiErr"></p>
+
+    <button type="button" class="help-cta" id="howBtn">
+      <span class="help-cta-icon" aria-hidden="true">?</span>
+      <span>
+        <strong>I don't have a key — show me how</strong>
+        <small>Step-by-step, with pictures. Takes about 3 minutes.</small>
+      </span>
+    </button>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" id="aiDisconnect">Disconnect</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn-ghost" id="aiCancel">Cancel</button>
+      <button type="button" class="btn-primary" id="aiSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Animated walkthrough: how to get an API key -->
+<dialog id="howDialog" class="dlg how">
+  <div class="how-head">
+    <h2 class="dlg-title" id="howTitle">How to get your key</h2>
+    <button type="button" class="icon-btn" id="howClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="how-tabs" role="tablist">
+    <button type="button" class="how-tab on" data-p="claude" role="tab">Claude</button>
+    <button type="button" class="how-tab" data-p="gemini" role="tab">Gemini <span class="free">free</span></button>
+    <button type="button" class="how-tab" data-p="openai" role="tab">OpenAI</button>
+    <button type="button" class="how-tab" data-p="openrouter" role="tab">OpenRouter</button>
+  </div>
+
+  <!-- the animated picture -->
+  <div class="scene" id="scene"></div>
+
+  <!-- video-style transport -->
+  <div class="player">
+    <button type="button" class="play-btn" id="howPlay" aria-label="Play">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13"/></svg>
+    </button>
+    <div class="track" id="howTrack"></div>
+    <span class="clock" id="howClock">0:00</span>
+  </div>
+
+  <p class="how-step" id="howStep"></p>
+  <p class="how-tip" id="howTip"></p>
+
+  <div class="how-nav">
+    <button type="button" class="btn-ghost" id="howPrev">Back</button>
+    <div class="dots" id="howDots"></div>
+    <button type="button" class="btn-primary" id="howNext">Next</button>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <p>Questions are collected from published IELTS preparation sources — none are written by this app. <a id="sourcesLink" href="#sources">See sources</a>.</p>
+  <div id="sources" class="sources"></div>
+  <p class="disclaimer">An independent practice tool. Not affiliated with, endorsed by, or connected to IELTS, the British Council, IDP or Cambridge Assessment English.</p>
+  <p class="socials">
+    <a href="https://instagram.com/saidakbar_usmonov1" target="_blank" rel="noopener noreferrer">Instagram — @saidakbar_usmonov1</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://t.me/usmonovsaidakbar" target="_blank" rel="noopener noreferrer">Telegram — @usmonovsaidakbar</a>
+  </p>
+</footer>
+
+<script src="data/speaking-part1.js"></script>
+<script src="data/speaking-part2.js"></script>
+<script src="data/speaking-part3.js"></script>
+<script src="data/writing-task1-academic.js"></script>
+<script src="data/writing-task1-general.js"></script>
+<script src="data/writing-task2.js"></script>
+<script src="data/answers.js"></script>
+<script src="data/rubric.js"></script>
+<script src="app.js"></script>
+<script type="module" src="ai.js"></script>
+<script src="howto.js"></script>
+</body>
+</html>

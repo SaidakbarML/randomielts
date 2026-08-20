@@ -1,0 +1,43 @@
+# Push to main → the site is live. Nothing to build, nothing to configure.
+#
+# One-time setup on GitHub:
+#   Repository → Settings → Pages → Build and deployment → Source: GitHub Actions
+#
+# After that, every `git push` republishes automatically. The URL appears in the
+# Actions run summary and under Settings → Pages.
+
+name: Deploy site
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:        # lets you redeploy by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# If you push twice quickly, finish the newer one and drop the older.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      # It's a static site — the repo root is what gets published as-is.
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
